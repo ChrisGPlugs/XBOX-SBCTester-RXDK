@@ -1,0 +1,15 @@
+// Font (Arial 12 from the RXDK samples)
+out_packedresource Media\Font12.xpr
+out_error          Font12.err
+
+Texture Font
+{
+   Source      ..\..\RXDK-Samples\RxdkSamples\Common\Media\Fonts\Arial_12.tga
+   Format      D3DFMT_A4R4G4B4
+   Levels      1
+}
+
+UserData FontData
+{
+   DataFile ..\..\RXDK-Samples\RxdkSamples\Common\Media\Fonts\Arial_12.abc
+}

@@ -1,0 +1,82 @@
+{
+  "name": "SBCTester",
+  "defaultConfiguration": "Release",
+  "sources": [
+    "src/main.cpp",
+    "../../RXDK-Samples/RxdkSamples/Common/Src/xbapp.cpp",
+    "../../RXDK-Samples/RxdkSamples/Common/Src/xbfont.cpp",
+    "../../RXDK-Samples/RxdkSamples/Common/Src/xbinput.cpp",
+    "../../RXDK-Samples/RxdkSamples/Common/Src/xbresource.cpp",
+    "../../RXDK-Samples/RxdkSamples/Common/Src/xbutil.cpp"
+  ],
+  "resources": [
+    "font12.rdf",
+    "font16.rdf"
+  ],
+  "includePaths": [
+    ".",
+    "../../RXDK-Samples/RxdkSamples/Common/Include"
+  ],
+  "defines": [
+    "_USE_XGMATH",
+    "XBOX_SAMPLE"
+  ],
+  "deployPaths": [
+    "Media"
+  ],
+  "createIso": true,
+  "configurations": {
+    "Debug": {
+      "configuration": "debug",
+      "libraries": [
+        "libd3dx8d.lib",
+        "libxgraphicsd.lib",
+        "libd3d8d.lib",
+        "libdsoundd.lib",
+        "libxapid.lib",
+        "libcd.lib",
+        "libcppd.lib",
+        "libcompatd.lib",
+        "libkerneld.lib"
+      ],
+      "outputDir": "out/Debug",
+      "imageBuild": {
+        "stackSize": 65536,
+        "debug": true,
+        "noLogo": true,
+        "noLibWarn": true,
+        "testId": "0x53424354",
+        "testName": "SBC Tester",
+        "testVersion": "4096",
+        "titleImage": "artwork/TITLEIMAGE.XBX",
+        "defaultSaveImage": "artwork/SAVEIMAGE.XBX"
+      }
+    },
+    "Release": {
+      "configuration": "release",
+      "libraries": [
+        "libd3dx8.lib",
+        "libxgraphics.lib",
+        "libd3d8.lib",
+        "libdsound.lib",
+        "libxapi.lib",
+        "libc.lib",
+        "libcpp.lib",
+        "libcompat.lib",
+        "libkernel.lib"
+      ],
+      "outputDir": "out/Release",
+      "imageBuild": {
+        "stackSize": 65536,
+        "debug": false,
+        "noLogo": true,
+        "noLibWarn": true,
+        "testId": "0x53424354",
+        "testName": "SBC Tester",
+        "testVersion": "4096",
+        "titleImage": "artwork/TITLEIMAGE.XBX",
+        "defaultSaveImage": "artwork/SAVEIMAGE.XBX"
+      }
+    }
+  }
+}
