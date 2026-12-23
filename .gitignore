@@ -12,3 +12,7 @@ obj/
 /font12.h
 /font16.h
 /src/buildinfo.h
+
+# Third-party cover sources (logo, controller photo, background): kept locally only
+/artwork/source/*
+!/artwork/source/README.md
