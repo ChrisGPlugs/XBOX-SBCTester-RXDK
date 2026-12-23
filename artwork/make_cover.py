@@ -218,9 +218,9 @@ def back(font_bold, font_body):
 
 
     d.rectangle((0, BH - 70, W, BH), fill=(4, 6, 10, 235))
-    foot = ["Built with RXDK by ChrisGPlugs. Works with the Steel Battalion controller",
-            "on any port. Steel Battalion is a trademark of Capcom; this is not a Capcom product.",
-            "Homebrew. Not for sale."]
+    foot = ["Built with RXDK by ChrisGPlugs. Thanks to Harcroft for testing and",
+            "to Rocky5 for the idea. Steel Battalion is a trademark of Capcom;",
+            "this is not a Capcom product. Homebrew. Not for sale."]
     for j, line in enumerate(foot):
         d.text((x0, BH - 63 + j * 19), line, font=SM, fill=DIM)
     tid = "Title ID 53424354"

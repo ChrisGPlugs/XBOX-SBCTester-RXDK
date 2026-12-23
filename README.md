@@ -135,8 +135,10 @@ The report layout comes from public work on the controller:
 - [jcoutch/steel-battalion-net](https://github.com/jcoutch/steel-battalion-net) (SteelBattalion.NET)
 - [OGX-Mini](https://github.com/MegaCadeDev/OGX-Mini-2026), which emulates the controller
 
-Thanks to the Steel Battalion hardware tester whose feedback shaped this
-version's layout, light test, 8-bit values and deadzone display.
+Thanks to **Harcroft** for testing on a real Steel Battalion controller and for
+the valuable information that shaped this version's layout, light test, 8-bit
+values and deadzone display, and to **Rocky5** for suggesting the idea of an
+SBC tester.
 
 The screen, the icon and all code here are our own; no images or code from
 those projects are included.
