@@ -7,36 +7,56 @@ button lights are driven from it.
 
 ![SBC Tester in demo mode](docs/screenshot-demo.png)
 
-*Demo mode in xemu, which can't emulate the controller: the data is made up.*
+*Demo mode in xemu at 720p (xemu can't emulate the controller: the data is made up).*
 
 Title ID: `0x53424354` ("SBCT").
 
-> **Status:** not yet tested with a real controller. The report layout is
-> taken from public descriptions of the controller (see Credits) and
-> checked in xemu with demo mode only. Reports from real hardware are
-> welcome.
+> **Status:** tested on a real controller by a Steel Battalion hardware
+> tester: every control works. This version reworks the layout and the
+> light test from their feedback.
 
 ## Using it
 
-Plug the controller into any controller port. The screen shows:
+Plug the controller into any controller port. The screen is laid out like the
+controller's three blocks, with the pedals underneath:
 
-- **Left:** rotation lever, sight change stick (the dot grows when it's
-  pressed), gear lever (5 to R, or "between" gears), the five toggle switches.
-- **Centre:** Comm 1–5, the tuner dial (0–12; 13–15 shown in red, as the
-  dial has no such positions), the function grid and the weapon controls.
-- **Right:** multi monitor and main monitor buttons, Eject (with its striped
-  guard), Cockpit Hatch / Ignition / Start, the aiming lever and its three
-  buttons (Main Weapon, Lock On, Sub Weapon trigger).
-- **Bottom:** the three pedals, and the report data in hex (bytes 2–25 of the
-  input report) so unknown bits can be checked. The last button that changed
-  is named under it.
+- **Left block:** gear lever (5 to R, or "between" gears) with its lights,
+  rotation lever, sight change stick (the dot grows when it's pressed), and the
+  five toggle switches in their places on the panel.
+- **Centre block:** Comm 1–5, the tuner dial (0–12; 13–15 shown in red, as the
+  dial has no such positions), the function switches and the weapon controls.
+- **Right block:** the aiming lever and the three buttons on it (Main Weapon,
+  Lock On, Sub Weapon trigger), Eject (with its striped guard), Cockpit Hatch /
+  Ignition / Start, the multi monitor buttons and main monitor zoom.
+- **Pedals:** Slide Step, Brake, Accelerator, left to right.
+
+Analog values:
+
+- Shown as the games read them, 8-bit: rotation lever and sight change −128 to
+  127, aiming lever 0–255, pedals 0–255. The raw 16-bit value is shown under
+  each in small grey.
+- **Deadzones:** the dark band on each lever, stick and pedal is the range
+  Steel Battalion and Line of Contact ignore (taken from the games' code, see
+  [docs/ORIGINAL_DEADZONES.md](docs/ORIGINAL_DEADZONES.md)). A value turns
+  green once it is outside the deadzone, i.e. once the game would act on it:
+  ±26 for the sticks, and from 42 (raw 10752) for the pedals. Useful when
+  setting up third-party or homebrew pedals. The aiming lever has no
+  deadzone.
 
 Lights:
 
 - Each button's light follows its button, and the gear lights follow the
-  lever. On screen, a lit button's frame glows.
-- **Light test:** at connect, and when **START** is held for 2 seconds (or
-  **X** on a gamepad), every light sweeps from off to full and back.
+  lever. On screen, a lit button's frame glows (red or green, as on the
+  controller).
+- **Light test:** at connect, the lights run through their banks once.
+  Holding **START** for 2 seconds (or **X** on a gamepad) steps through:
+  **banks** in turn (start-up, monitors, function switches, weapon controls,
+  comms, gears), then **one light at a time**, then back to following the
+  buttons. The line under the pedals says which bank or light is on.
+
+Video: 1280×720 when the console's video settings allow 720p and an HDTV (or
+VGA) AV pack is connected; otherwise 640×480 (progressive when 480p is
+allowed), in 16:9 when widescreen is set.
 
 Exit to the dashboard: hold **EJECT** for 2 seconds, or **LT + RT + BACK** on a
 gamepad for one second.
@@ -44,7 +64,7 @@ gamepad for one second.
 **Demo mode:** with no controller connected, press **A** on a gamepad. Every
 control moves and the buttons light one at a time, named along the bottom, so
 the screen can be checked without the controller. Press A again to stop; it
-also stops when a controller is connected.
+also stops when a controller is connected. X runs the light test on screen.
 
 ## Building
 
@@ -108,6 +128,9 @@ The report layout comes from public work on the controller:
 - [caosdoar/SteelBattalionDriver](https://github.com/caosdoar/SteelBattalionDriver)
 - [jcoutch/steel-battalion-net](https://github.com/jcoutch/steel-battalion-net) (SteelBattalion.NET)
 - [OGX-Mini](https://github.com/MegaCadeDev/OGX-Mini-2026), which emulates the controller
+
+Thanks to the Steel Battalion hardware tester whose feedback shaped this
+version's layout, light test, 8-bit values and deadzone display.
 
 The screen, the icon and all code here are our own; no images or code from
 those projects are included.
