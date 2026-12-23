@@ -34,6 +34,15 @@
 #include <xbutil.h>
 #include <xbinput.h>
 
+// Build label (bottom right): tools/build.ps1 writes buildinfo.h with the
+// release number, or "test build <commit>".
+#if __has_include("buildinfo.h")
+#include "buildinfo.h"
+#endif
+#ifndef SBCT_BUILD_LABEL
+#define SBCT_BUILD_LABEL L"dev build"
+#endif
+
 //-----------------------------------------------------------------------------
 // Controller description
 //-----------------------------------------------------------------------------
@@ -451,6 +460,7 @@ HRESULT CXBoxSample::Initialize()
         if( dwDevices & ( 1 << i ) )
             OpenPort( i );
 
+    printf( "SBCT build %ls\n", SBCT_BUILD_LABEL );
     printf( "SBCT READY\n" );
     printf( "SBCT SCREEN main\n" );
     return S_OK;
@@ -1176,6 +1186,8 @@ HRESULT CXBoxSample::Render()
         Text( fMid, 410, COLOR_DIM, L"Gamepad: A shows a demo of the screen", XBFONT_CENTER_X, 0.85f );
         Text( fMid, 430, COLOR_DIM, L"LT + RT + BACK (hold 1 s) exits to the dashboard", XBFONT_CENTER_X, 0.85f );
     }
+
+    Text( fRight, 452, 0xff607088, SBCT_BUILD_LABEL, XBFONT_RIGHT, 0.6f );
 
     // Text, in two font batches.
     m_Font16.Begin();

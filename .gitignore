@@ -11,3 +11,4 @@ obj/
 /Media/
 /font12.h
 /font16.h
+/src/buildinfo.h

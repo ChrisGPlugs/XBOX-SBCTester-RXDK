@@ -88,12 +88,17 @@ You also need the RXDK VS Code extension's toolchain in `C:\ProgramData\RXDK`.
 pwsh -File tools/build.ps1                        # Release
 pwsh -File tools/build.ps1 -Configuration Debug
 pwsh -File tools/build.ps1 -LibsRoot D:\src\RXDK-Libs
+pwsh -File tools/build.ps1 -Version 1.0.0          # release build
 ```
 
 If RXDK-Libs' `dist\` is missing or has no Steel Battalion support, the script
 builds it first (a full library build, 20–30 minutes). The app is then built
 against that `dist\` (through `RXDK_STAGED_SDK`); the installed SDK is not
 changed.
+
+The bottom-right corner of the screen shows the build: the release number
+(`-Version`, or a `vX.Y.Z` tag on the commit being built), otherwise
+`test build <commit>` (with `+` when there are uncommitted changes).
 
 Output: `out/Release/XISO/SBCTester.iso` for xemu, and
 `out/Release/Build/SBCTester/` (`default.xbe` + `Media/`) to copy to an Xbox.
