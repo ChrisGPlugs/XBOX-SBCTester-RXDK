@@ -70,13 +70,14 @@ also stops when a controller is connected. X runs the light test on screen.
 
 SBC Tester needs Steel Battalion support in RXDK's input library
 (`XDEVICE_TYPE_STEEL_BATTALION`). Until that reaches an RXDK release, it is on
-branch [`sbc-xid`](https://github.com/ChrisGPlugs/RXDK-Libs/tree/sbc-xid) of
-ChrisGPlugs/RXDK-Libs.
+branch [`input-devices`](https://github.com/ChrisGPlugs/RXDK-Libs/tree/input-devices) of
+ChrisGPlugs/RXDK-Libs, together with RXDK's USB mouse and keyboard LED fixes
+(branch `sbc-xid` has the Steel Battalion support alone, and also works).
 
 Layout (as in an RXDK workspace):
 
 ```
-<workspace>/RXDK-Libs           branch sbc-xid
+<workspace>/RXDK-Libs           branch input-devices
 <workspace>/RXDK-Samples        for the app framework and fonts
 <workspace>/ports/xbox-sbctester-rxdk
 ```

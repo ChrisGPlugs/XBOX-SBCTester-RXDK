@@ -20,7 +20,7 @@
 //     e.g. in xemu.
 //   - Exit to the dashboard: hold EJECT for 2 s, or LT + RT + BACK on a pad for 1 s.
 //
-// Needs XDEVICE_TYPE_STEEL_BATTALION from RXDK-Libs (branch sbc-xid or later).
+// Needs XDEVICE_TYPE_STEEL_BATTALION from RXDK-Libs (branch input-devices or later).
 //
 // Serial log markers: "SBCT READY", "SBCT SCREEN <name>",
 // "SBCT device connected <port>" / "SBCT device removed <port>",
