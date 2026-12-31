@@ -11,9 +11,13 @@ button lights are driven from it.
 
 Title ID: `0x53424354` ("SBCT").
 
-> **Status:** tested on a real controller by a Steel Battalion hardware
-> tester: every control works. This version reworks the layout and the
-> light test from their feedback.
+> **Status:** tested on real controllers (blue and green sets) by three
+> Steel Battalion owners. Every control, every light and its colour, the
+> sight change direction, all video modes and all four ports work.
+>
+> **Known issue:** on one tester's console the controller was only detected
+> after a regular gamepad had been connected. If yours isn't detected,
+> connect a gamepad first. We're still looking into it.
 
 ## Using it
 
@@ -29,6 +33,10 @@ controller's three blocks, with the pedals underneath:
   Lock On, Sub Weapon trigger), Eject (with its striped guard), Cockpit Hatch /
   Ignition / Start, the multi monitor buttons and main monitor zoom.
 - **Pedals:** Slide Step, Brake, Accelerator, left to right.
+- **OGX-Mini:** its Steel Battalion emulation sends the gear lever as 7–13
+  where the real controller sends −2 to 5. The tester shows those as R, N,
+  1–5 too, and says "OGX-Mini gear values" in cyan under the gear lever and
+  at the bottom right.
 
 Analog values:
 
@@ -42,12 +50,18 @@ Analog values:
   ±26 for the sticks, and from 42 (raw 10752) for the pedals. Useful when
   setting up third-party or homebrew pedals. The aiming lever has no
   deadzone.
+- **Pedals as the game reads them:** the thin yellow bar under each pedal is
+  the game's own value. The game subtracts 16 (raw 4096) and ignores anything
+  under 26, so the bar stays empty until the marker, jumps to 26, and reaches
+  239 when the controller shows 255. A pedal that reaches 255 before it
+  bottoms out is the pedal's sensor running out of range, not a game deadzone.
 
 Lights:
 
 - Each button's light follows its button, and the gear lights follow the
   lever. On screen, a lit button's frame glows (red or green, as on the
-  controller).
+  controller). Main Weapon, Lock On and Sub Weapon have no light, so they get
+  a white frame while pressed instead.
 - **Light test:** at connect, the lights run through their banks once.
   Holding **START** for 2 seconds (or **X** on a gamepad) steps through:
   **banks** in turn (start-up, monitors, function switches, weapon controls,
@@ -139,7 +153,8 @@ Thanks to **Harcroft** for testing on a real Steel Battalion controller, and for
 supplying the game's deadzones and the details of how the controller works.
 That information shaped this version's layout, light test, 8-bit values and
 deadzone display (see [docs/ORIGINAL_DEADZONES.md](docs/ORIGINAL_DEADZONES.md)).
-Thanks also to **Rocky5** for suggesting the idea of an SBC tester.
+Thanks also to **Rocky5** for suggesting the idea of an SBC tester, and to
+the testers of the v1.0.0-beta.1 pre-release for their reports.
 
 The screen, the icon and all code here are our own; no images or code from
 those projects are included.

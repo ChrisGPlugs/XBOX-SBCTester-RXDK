@@ -181,6 +181,13 @@ static int  SightYValue( SHORT raw )  { return (signed char)( ( 0xFFFF - (WORD)r
 static BOOL StickActive( int v )      { return v >= 26 || v <= -26; }
 static int  ByteValue( WORD raw )     { return raw >> 8; }
 static const WORD PEDAL_ACTIVE_RAW = 10752;
+static const WORD PEDAL_GAME_OFFSET = 4096;          // the game subtracts this first
+// The pedal as Steel Battalion reads it: (raw - 4096) / 256, 0 below 26, so 0 or 26..239.
+static int  PedalGameValue( WORD raw )
+{
+    int v = raw > PEDAL_GAME_OFFSET ? ( raw - PEDAL_GAME_OFFSET ) >> 8 : 0;
+    return v < 26 ? 0 : v;
+}
 static const FLOAT STICK_DEADZONE  = 25.6f / 128.0f;     // of full deflection
 
 //-----------------------------------------------------------------------------
@@ -233,6 +240,7 @@ struct SBCPORT
     XINPUT_FEEDBACK               Feedback;   // must stay put while a send is pending
     BOOL                          bPending;
     XINPUT_STEEL_BATTALION_LIGHTS Sent;       // what the lights show now
+    BOOL                          bOgxGear;   // gear values 7..13 seen (OGX-Mini's emulation)
 };
 
 
@@ -266,6 +274,7 @@ static const DWORD COLOR_DIM       = 0xff8090a8;
 static const DWORD COLOR_HEADING   = 0xff70a0e0;
 static const DWORD COLOR_ACCENT    = 0xff40d0ff;
 static const DWORD COLOR_ACTIVE    = 0xff50e070;   // outside the deadzone
+static const DWORD COLOR_GAME      = 0xffffd020;   // the pedal as the game reads it
 static const DWORD COLOR_DEAD      = 0xff6c7c94;   // inside the deadzone
 static const DWORD COLOR_DEADBAND  = 0xff222c3c;   // the deadzone's area
 static const DWORD COLOR_RAW       = 0xff70809a;   // small raw values
@@ -310,6 +319,7 @@ class CXBoxSample : public CXBApplication
     FLOAT      PY( FLOAT y ) { return ( m_fBY + y * m_fBS ) * m_fSY; }
     VOID       SetBlock( FLOAT x, FLOAT y, FLOAT s ) { m_fBX = x; m_fBY = y; m_fBS = s; }
     BOOL       m_bDemo;
+    BOOL       m_bOgxGear;      // the shown controller sends OGX-Mini gear values
     XINPUT_STEEL_BATTALION m_DemoState;
     FLOAT      m_fStartHeld, m_fEjectHeld, m_fPadExitHeld;
     WCHAR      m_strEvent[96];
@@ -389,6 +399,7 @@ CXBoxSample::CXBoxSample()
     m_fPadExitHeld = 0.0f;
     m_strEvent[0]  = L'\0';
     m_nText        = 0;
+    m_bOgxGear     = FALSE;
 
     // One Steel Battalion handle per port (the default is one in all).
     m_DeviceTypes[0].DeviceType = XDEVICE_TYPE_GAMEPAD;
@@ -551,6 +562,18 @@ VOID CXBoxSample::UpdatePort( int iPort )
     if( XInputGetState( p->hDevice, &st ) != ERROR_SUCCESS )
         return;
     p->State = st.SteelBattalion;
+
+    // OGX-Mini's Steel Battalion emulation sends the gear as R = 7, N = 8, 1..5 = 9..13;
+    // the real controller sends -2, -1, 1..5 (0 between gears). Show OGX-Mini's too,
+    // and say so on screen.
+    CHAR g = p->State.cGearLever;
+    if( g >= 7 && g <= 13 )
+    {
+        if( !p->bOgxGear )
+            printf( "SBCT ogx gear values\n" );
+        p->bOgxGear = TRUE;
+        p->State.cGearLever = ( g == 7 ) ? XINPUT_SB_GEAR_R : ( g == 8 ) ? XINPUT_SB_GEAR_N : (CHAR)( g - 8 );
+    }
 
     // Note the button that changed, for the line along the bottom.
     if( st.dwPacketNumber != p->dwPacket )
@@ -917,6 +940,20 @@ VOID CXBoxSample::DrawPedal( FLOAT x0, FLOAT y0, const WCHAR* strName, WORD wRaw
     Text( bx1 + 44.0f, y0 + 12.0f, bActive ? COLOR_ACTIVE : COLOR_LABEL, str, XBFONT_RIGHT, 0.9f );
     swprintf( str, L"raw %u", wRaw );
     Text( bx1 + 44.0f, y0, COLOR_RAW, str, XBFONT_RIGHT, 0.5f );
+
+    // Under it, the game's own scale (0-239), lined up with the bar above: it starts
+    // at raw 4096 and the game starts reacting at the marker (26 on this scale).
+    int iGame = PedalGameValue( wRaw );
+    FLOAT gy0 = by1 + 4.0f, gy1 = by1 + 11.0f;
+    FLOAT gx0 = bx0 + 1.0f + ( PEDAL_GAME_OFFSET / 65535.0f ) * 116.0f, gx1 = bx1 - 1.0f;
+    DrawQuad( gx0, gy0, gx1, gy1, 0xff0c1420 );
+    DrawQuad( gx0, gy0, bx0 + 1.0f + fDead * 116.0f, gy1, COLOR_DEADBAND );
+    if( iGame > 0 )
+        DrawQuad( gx0, gy0 + 1.0f, gx0 + ( iGame / 239.0f ) * ( gx1 - gx0 ), gy1 - 1.0f, COLOR_GAME );
+    DrawFrame( gx0, gy0, gx1, gy1, 1.0f, 0xff485870 );
+    DrawQuad( bx0 + 1.0f + fDead * 116.0f - 0.5f, by1, bx0 + 1.0f + fDead * 116.0f + 0.5f, gy1 + 2.0f, 0xffa0b0c8 );
+    swprintf( str, L"game %d", iGame );
+    Text( bx1 + 44.0f, gy0 - 3.0f, iGame ? COLOR_GAME : COLOR_RAW, str, XBFONT_RIGHT, 0.5f );
 }
 
 static FLOAT Signed( SHORT s )   { return s / 32767.0f; }
@@ -924,7 +961,7 @@ static FLOAT Centred( WORD w )   { return ( w - 32768.0f ) / 32768.0f; }
 
 // Block sizes, in block units; drawn side by side like the controller.
 static const FLOAT LEFT_W = 220.0f, CENTRE_W = 260.0f, RIGHT_W = 220.0f, BLOCK_H = 270.0f;
-static const FLOAT PEDALS_H = 56.0f;
+static const FLOAT PEDALS_H = 64.0f;
 
 
 
@@ -937,8 +974,11 @@ VOID CXBoxSample::DrawBlockButtons( int iBlock, const XINPUT_STEEL_BATTALION* pS
         if( b.iBlock != iBlock )
             continue;
         int iLight = ButtonLight( b.iBit );
-        DrawButton( b, XINPUT_SB_BUTTON_DOWN( pSB, b.iBit ),
-                    iLight ? XINPUT_SB_GET_LIGHT( pLights, iLight ) : 0, RedLight( iLight ) );
+        BOOL bDown = XINPUT_SB_BUTTON_DOWN( pSB, b.iBit );
+        DrawButton( b, bDown, iLight ? XINPUT_SB_GET_LIGHT( pLights, iLight ) : 0, RedLight( iLight ) );
+        // Main Weapon, Lock On and Sub Weapon have no light: a white frame while pressed.
+        if( !iLight && bDown )
+            DrawFrame( b.x0, b.y0, b.x1, b.y1, 2.5f, 0xffffffff );
     }
 }
 
@@ -968,6 +1008,11 @@ VOID CXBoxSample::DrawLeftBlock( const XINPUT_STEEL_BATTALION* pSB, const XINPUT
         DrawQuad( 14, 26.0f + iSlot * 24.0f, 22, 42.0f + iSlot * 24.0f, COLOR_ACCENT );
     Text( 41, 194, pSB->cGearLever == 0 ? COLOR_PRESSED : COLOR_LABEL,
           pSB->cGearLever == 0 ? L"between" : GearName( pSB->cGearLever ), XBFONT_CENTER_X, 0.7f );
+    if( m_bOgxGear )
+    {
+        Text( 41, 214, COLOR_ACCENT, L"OGX-Mini", XBFONT_CENTER_X, 0.6f );
+        Text( 41, 228, COLOR_ACCENT, L"gear values", XBFONT_CENTER_X, 0.5f );
+    }
 
     // Rotation lever: the game reads signed8(raw >> 8).
     int iRot = StickValue( pSB->sRotationLever );
@@ -1092,7 +1137,7 @@ FLOAT CXBoxSample::DrawController( const XINPUT_STEEL_BATTALION* pSB, const XINP
     FLOAT fPedalTop = fTop + BLOCK_H * fScale + 18.0f;
     FLOAT fPedalW   = fAvail / fScale;
     SetBlock( fMargin, fPedalTop, fScale );
-    DrawPanel( 0, 0, fPedalW, PEDALS_H, L"PEDALS  (0-255, dark band: the game's deadzone)" );
+    DrawPanel( 0, 0, fPedalW, PEDALS_H, L"PEDALS  (controller 0-255; yellow: the game's 0-239; dark band: the game's deadzone)" );
     const WORD wPedals[3] = { pSB->wLeftPedal, pSB->wMiddlePedal, pSB->wRightPedal };
     static const WCHAR* strPedals[3] = { L"SLIDE STEP", L"BRAKE", L"ACCELERATOR" };
     FLOAT fStep = ( fPedalW - 20.0f ) / 3.0f;
@@ -1131,6 +1176,7 @@ HRESULT CXBoxSample::Render()
     FLOAT fRight  = m_fW - fMargin, fMid = m_fW / 2.0f;
 
     int iPort = ActivePort();
+    m_bOgxGear = FALSE;
     const XINPUT_STEEL_BATTALION* pSB = NULL;
     XINPUT_STEEL_BATTALION_LIGHTS lights;
     ZeroMemory( &lights, sizeof(lights) );
@@ -1138,6 +1184,7 @@ HRESULT CXBoxSample::Render()
     {
         pSB = &m_Ports[iPort].State;
         lights = m_Ports[iPort].Sent;
+        m_bOgxGear = m_Ports[iPort].bOgxGear;
         swprintf( str, L"Controller on port %d", iPort + 1 );
         Text( fRight, 30, 0xff60e070, str, XBFONT_RIGHT, 0.85f );
     }
@@ -1188,6 +1235,8 @@ HRESULT CXBoxSample::Render()
     }
 
     Text( fRight, 452, 0xff607088, SBCT_BUILD_LABEL, XBFONT_RIGHT, 0.6f );
+    if( m_bOgxGear )
+        Text( fRight, 436, COLOR_ACCENT, L"OGX-Mini gear values received", XBFONT_RIGHT, 0.6f );
 
     // Text, in two font batches.
     m_Font16.Begin();
