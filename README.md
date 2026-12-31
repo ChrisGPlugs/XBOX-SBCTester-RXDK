@@ -11,9 +11,13 @@ button lights are driven from it.
 
 Title ID: `0x53424354` ("SBCT").
 
-> **Status:** tested on a real controller by a Steel Battalion hardware
-> tester: every control works. This version reworks the layout and the
-> light test from their feedback.
+> **Status:** tested on real controllers (blue and green sets) by three
+> Steel Battalion owners. Every control, every light and its colour, the
+> sight change direction, all video modes and all four ports work.
+>
+> **Known issue:** on one tester's console the controller was only detected
+> after a regular gamepad had been connected. If yours isn't detected,
+> connect a gamepad first. We're still looking into it.
 
 ## Using it
 
@@ -56,7 +60,8 @@ Lights:
 
 - Each button's light follows its button, and the gear lights follow the
   lever. On screen, a lit button's frame glows (red or green, as on the
-  controller).
+  controller). Main Weapon, Lock On and Sub Weapon have no light, so they get
+  a white frame while pressed instead.
 - **Light test:** at connect, the lights run through their banks once.
   Holding **START** for 2 seconds (or **X** on a gamepad) steps through:
   **banks** in turn (start-up, monitors, function switches, weapon controls,
@@ -148,7 +153,8 @@ Thanks to **Harcroft** for testing on a real Steel Battalion controller, and for
 supplying the game's deadzones and the details of how the controller works.
 That information shaped this version's layout, light test, 8-bit values and
 deadzone display (see [docs/ORIGINAL_DEADZONES.md](docs/ORIGINAL_DEADZONES.md)).
-Thanks also to **Rocky5** for suggesting the idea of an SBC tester.
+Thanks also to **Rocky5** for suggesting the idea of an SBC tester, and to
+the testers of the v1.0.0-beta.1 pre-release for their reports.
 
 The screen, the icon and all code here are our own; no images or code from
 those projects are included.

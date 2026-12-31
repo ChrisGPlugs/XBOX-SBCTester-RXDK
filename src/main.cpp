@@ -974,8 +974,11 @@ VOID CXBoxSample::DrawBlockButtons( int iBlock, const XINPUT_STEEL_BATTALION* pS
         if( b.iBlock != iBlock )
             continue;
         int iLight = ButtonLight( b.iBit );
-        DrawButton( b, XINPUT_SB_BUTTON_DOWN( pSB, b.iBit ),
-                    iLight ? XINPUT_SB_GET_LIGHT( pLights, iLight ) : 0, RedLight( iLight ) );
+        BOOL bDown = XINPUT_SB_BUTTON_DOWN( pSB, b.iBit );
+        DrawButton( b, bDown, iLight ? XINPUT_SB_GET_LIGHT( pLights, iLight ) : 0, RedLight( iLight ) );
+        // Main Weapon, Lock On and Sub Weapon have no light: a white frame while pressed.
+        if( !iLight && bDown )
+            DrawFrame( b.x0, b.y0, b.x1, b.y1, 2.5f, 0xffffffff );
     }
 }
 
