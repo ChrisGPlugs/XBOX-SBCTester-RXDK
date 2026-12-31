@@ -153,8 +153,10 @@ Thanks to **Harcroft** for testing on a real Steel Battalion controller, and for
 supplying the game's deadzones and the details of how the controller works.
 That information shaped this version's layout, light test, 8-bit values and
 deadzone display (see [docs/ORIGINAL_DEADZONES.md](docs/ORIGINAL_DEADZONES.md)).
-Thanks also to **Rocky5** for suggesting the idea of an SBC tester, and to
-the testers of the v1.0.0-beta.1 pre-release for their reports.
+Thanks to **Hunglo90 (Arty)** for testing the v1.0.0-beta.1 pre-release on a
+real controller and reporting the console that only found it after a gamepad
+was connected. Thanks also to **Rocky5** for suggesting the idea of an SBC
+tester, and to the other beta testers for their reports.
 
 The screen, the icon and all code here are our own; no images or code from
 those projects are included.
