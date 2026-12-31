@@ -1,5 +1,5 @@
 # Builds SBC Tester against an RXDK-Libs dist that has Steel Battalion support
-# (XDEVICE_TYPE_STEEL_BATTALION; branch input-devices of github.com/ChrisGPlugs/RXDK-Libs
+# (XDEVICE_TYPE_STEEL_BATTALION; branch sbc-controller of github.com/ChrisGPlugs/RXDK-Libs
 # until it reaches an RXDK release).
 #
 #   pwsh -File tools/build.ps1                       # Release, RXDK-Libs at ..\..\RXDK-Libs
@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 
 if (-not (Test-Path -LiteralPath $LibsRoot)) {
-    throw "RXDK-Libs not found at $LibsRoot. Clone github.com/ChrisGPlugs/RXDK-Libs (branch input-devices) there, or pass -LibsRoot."
+    throw "RXDK-Libs not found at $LibsRoot. Clone github.com/ChrisGPlugs/RXDK-Libs (branch sbc-controller) there, or pass -LibsRoot."
 }
 $LibsRoot = (Resolve-Path -LiteralPath $LibsRoot).Path
 if (-not (Test-Path -LiteralPath $Cli)) {
@@ -39,7 +39,7 @@ if (-not $hasSbc) {
     & pwsh -NoProfile -File (Join-Path $LibsRoot 'build.ps1')
     if ($LASTEXITCODE -ne 0) { throw "RXDK-Libs build failed (exit $LASTEXITCODE)" }
     if (-not (Select-String -LiteralPath $header -Pattern 'XDEVICE_TYPE_STEEL_BATTALION' -Quiet)) {
-        throw "RXDK-Libs at $LibsRoot has no Steel Battalion support. Check out branch input-devices."
+        throw "RXDK-Libs at $LibsRoot has no Steel Battalion support. Check out branch sbc-controller."
     }
 }
 
