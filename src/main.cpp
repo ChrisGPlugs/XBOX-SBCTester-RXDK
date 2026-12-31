@@ -1233,7 +1233,7 @@ HRESULT CXBoxSample::Render()
 
     Text( fRight, 452, 0xff607088, SBCT_BUILD_LABEL, XBFONT_RIGHT, 0.6f );
     if( m_bOgxGear )
-        Text( fMargin, 452, COLOR_ACCENT, L"OGX-Mini gear values received (7-13, shown as R, N, 1-5)", 0, 0.6f );
+        Text( fRight, 436, COLOR_ACCENT, L"OGX-Mini gear values received", XBFONT_RIGHT, 0.6f );
 
     // Text, in two font batches.
     m_Font16.Begin();

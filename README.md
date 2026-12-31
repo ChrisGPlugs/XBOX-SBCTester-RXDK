@@ -32,7 +32,7 @@ controller's three blocks, with the pedals underneath:
 - **OGX-Mini:** its Steel Battalion emulation sends the gear lever as 7–13
   where the real controller sends −2 to 5. The tester shows those as R, N,
   1–5 too, and says "OGX-Mini gear values" in cyan under the gear lever and
-  along the bottom.
+  at the bottom right.
 
 Analog values:
 
