@@ -29,6 +29,10 @@ controller's three blocks, with the pedals underneath:
   Lock On, Sub Weapon trigger), Eject (with its striped guard), Cockpit Hatch /
   Ignition / Start, the multi monitor buttons and main monitor zoom.
 - **Pedals:** Slide Step, Brake, Accelerator, left to right.
+- **OGX-Mini:** its Steel Battalion emulation sends the gear lever as 7–13
+  where the real controller sends −2 to 5. The tester shows those as R, N,
+  1–5 too, and says "OGX-Mini gear values" in cyan under the gear lever and
+  along the bottom.
 
 Analog values:
 

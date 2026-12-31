@@ -240,6 +240,7 @@ struct SBCPORT
     XINPUT_FEEDBACK               Feedback;   // must stay put while a send is pending
     BOOL                          bPending;
     XINPUT_STEEL_BATTALION_LIGHTS Sent;       // what the lights show now
+    BOOL                          bOgxGear;   // gear values 7..13 seen (OGX-Mini's emulation)
 };
 
 
@@ -318,6 +319,7 @@ class CXBoxSample : public CXBApplication
     FLOAT      PY( FLOAT y ) { return ( m_fBY + y * m_fBS ) * m_fSY; }
     VOID       SetBlock( FLOAT x, FLOAT y, FLOAT s ) { m_fBX = x; m_fBY = y; m_fBS = s; }
     BOOL       m_bDemo;
+    BOOL       m_bOgxGear;      // the shown controller sends OGX-Mini gear values
     XINPUT_STEEL_BATTALION m_DemoState;
     FLOAT      m_fStartHeld, m_fEjectHeld, m_fPadExitHeld;
     WCHAR      m_strEvent[96];
@@ -397,6 +399,7 @@ CXBoxSample::CXBoxSample()
     m_fPadExitHeld = 0.0f;
     m_strEvent[0]  = L'\0';
     m_nText        = 0;
+    m_bOgxGear     = FALSE;
 
     // One Steel Battalion handle per port (the default is one in all).
     m_DeviceTypes[0].DeviceType = XDEVICE_TYPE_GAMEPAD;
@@ -559,6 +562,18 @@ VOID CXBoxSample::UpdatePort( int iPort )
     if( XInputGetState( p->hDevice, &st ) != ERROR_SUCCESS )
         return;
     p->State = st.SteelBattalion;
+
+    // OGX-Mini's Steel Battalion emulation sends the gear as R = 7, N = 8, 1..5 = 9..13;
+    // the real controller sends -2, -1, 1..5 (0 between gears). Show OGX-Mini's too,
+    // and say so on screen.
+    CHAR g = p->State.cGearLever;
+    if( g >= 7 && g <= 13 )
+    {
+        if( !p->bOgxGear )
+            printf( "SBCT ogx gear values\n" );
+        p->bOgxGear = TRUE;
+        p->State.cGearLever = ( g == 7 ) ? XINPUT_SB_GEAR_R : ( g == 8 ) ? XINPUT_SB_GEAR_N : (CHAR)( g - 8 );
+    }
 
     // Note the button that changed, for the line along the bottom.
     if( st.dwPacketNumber != p->dwPacket )
@@ -990,6 +1005,11 @@ VOID CXBoxSample::DrawLeftBlock( const XINPUT_STEEL_BATTALION* pSB, const XINPUT
         DrawQuad( 14, 26.0f + iSlot * 24.0f, 22, 42.0f + iSlot * 24.0f, COLOR_ACCENT );
     Text( 41, 194, pSB->cGearLever == 0 ? COLOR_PRESSED : COLOR_LABEL,
           pSB->cGearLever == 0 ? L"between" : GearName( pSB->cGearLever ), XBFONT_CENTER_X, 0.7f );
+    if( m_bOgxGear )
+    {
+        Text( 41, 214, COLOR_ACCENT, L"OGX-Mini", XBFONT_CENTER_X, 0.6f );
+        Text( 41, 228, COLOR_ACCENT, L"gear values", XBFONT_CENTER_X, 0.5f );
+    }
 
     // Rotation lever: the game reads signed8(raw >> 8).
     int iRot = StickValue( pSB->sRotationLever );
@@ -1153,6 +1173,7 @@ HRESULT CXBoxSample::Render()
     FLOAT fRight  = m_fW - fMargin, fMid = m_fW / 2.0f;
 
     int iPort = ActivePort();
+    m_bOgxGear = FALSE;
     const XINPUT_STEEL_BATTALION* pSB = NULL;
     XINPUT_STEEL_BATTALION_LIGHTS lights;
     ZeroMemory( &lights, sizeof(lights) );
@@ -1160,6 +1181,7 @@ HRESULT CXBoxSample::Render()
     {
         pSB = &m_Ports[iPort].State;
         lights = m_Ports[iPort].Sent;
+        m_bOgxGear = m_Ports[iPort].bOgxGear;
         swprintf( str, L"Controller on port %d", iPort + 1 );
         Text( fRight, 30, 0xff60e070, str, XBFONT_RIGHT, 0.85f );
     }
@@ -1210,6 +1232,8 @@ HRESULT CXBoxSample::Render()
     }
 
     Text( fRight, 452, 0xff607088, SBCT_BUILD_LABEL, XBFONT_RIGHT, 0.6f );
+    if( m_bOgxGear )
+        Text( fMargin, 452, COLOR_ACCENT, L"OGX-Mini gear values received (7-13, shown as R, N, 1-5)", 0, 0.6f );
 
     // Text, in two font batches.
     m_Font16.Begin();
