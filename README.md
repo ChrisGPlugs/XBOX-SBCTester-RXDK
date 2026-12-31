@@ -17,7 +17,9 @@ Title ID: `0x53424354` ("SBCT").
 >
 > **Known issue:** on one tester's console the controller was only detected
 > after a regular gamepad had been connected. If yours isn't detected,
-> connect a gamepad first. We're still looking into it.
+> connect a gamepad first. We're still looking into it: the two grey lines
+> under "Connect a Steel Battalion controller" show what the console's USB
+> stack reports, and a photo of them helps.
 
 ## Using it
 
@@ -84,14 +86,16 @@ also stops when a controller is connected. X runs the light test on screen.
 
 SBC Tester needs Steel Battalion support in RXDK's input library
 (`XDEVICE_TYPE_STEEL_BATTALION`). Until that reaches an RXDK release, it is on
-branch [`input-devices`](https://github.com/ChrisGPlugs/RXDK-Libs/tree/input-devices) of
-ChrisGPlugs/RXDK-Libs, together with RXDK's USB mouse and keyboard LED fixes
-(branch `sbc-xid` has the Steel Battalion support alone, and also works).
+branch [`sbc-controller`](https://github.com/ChrisGPlugs/RXDK-Libs/tree/sbc-controller) of
+ChrisGPlugs/RXDK-Libs, based on current RXDK. Releases from v1.0.0-beta.3 are
+built from that branch merged with `usb-mouse-keyboard` and `compile-cli-exe`
+(RXDK's USB mouse and keyboard fixes, and building with the installed RXDK
+engine). The older branch `input-devices` also works.
 
 Layout (as in an RXDK workspace):
 
 ```
-<workspace>/RXDK-Libs           branch input-devices
+<workspace>/RXDK-Libs           branch sbc-controller
 <workspace>/RXDK-Samples        for the app framework and fonts
 <workspace>/ports/xbox-sbctester-rxdk
 ```

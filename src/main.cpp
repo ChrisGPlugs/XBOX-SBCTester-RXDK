@@ -20,7 +20,7 @@
 //     e.g. in xemu.
 //   - Exit to the dashboard: hold EJECT for 2 s, or LT + RT + BACK on a pad for 1 s.
 //
-// Needs XDEVICE_TYPE_STEEL_BATTALION from RXDK-Libs (branch input-devices or later).
+// Needs XDEVICE_TYPE_STEEL_BATTALION from RXDK-Libs (branch sbc-controller).
 //
 // Serial log markers: "SBCT READY", "SBCT SCREEN <name>",
 // "SBCT device connected <port>" / "SBCT device removed <port>",
@@ -330,6 +330,14 @@ class CXBoxSample : public CXBApplication
 
     XDEVICE_PREALLOC_TYPE m_DeviceTypes[2];
 
+    // Diagnostics for the "Connect a controller" screen: what the USB stack
+    // has reported for Steel Battalion controllers since start-up.
+    DWORD      m_dwSBMask;          // ports with a controller, per XGetDevices / XGetDeviceChanges
+    DWORD      m_dwSBInserts;
+    DWORD      m_dwSBRemoves;
+    DWORD      m_dwOpenError;       // last XInputOpen failure (GetLastError), 0 = none
+    int        m_iOpenErrorPort;
+
     VOID   OpenPort( int iPort );
     VOID   ClosePort( int iPort );
     VOID   UpdatePort( int iPort );
@@ -400,6 +408,11 @@ CXBoxSample::CXBoxSample()
     m_strEvent[0]  = L'\0';
     m_nText        = 0;
     m_bOgxGear     = FALSE;
+    m_dwSBMask       = 0;
+    m_dwSBInserts    = 0;
+    m_dwSBRemoves    = 0;
+    m_dwOpenError    = 0;
+    m_iOpenErrorPort = -1;
 
     // One Steel Battalion handle per port (the default is one in all).
     m_DeviceTypes[0].DeviceType = XDEVICE_TYPE_GAMEPAD;
@@ -467,6 +480,8 @@ HRESULT CXBoxSample::Initialize()
         return XBAPPERR_MEDIANOTFOUND;
 
     DWORD dwDevices = XGetDevices( XDEVICE_TYPE_STEEL_BATTALION );
+    m_dwSBMask = dwDevices;
+    printf( "SBCT start devices 0x%lx\n", dwDevices );
     for( int i = 0; i < 4; i++ )
         if( dwDevices & ( 1 << i ) )
             OpenPort( i );
@@ -483,6 +498,16 @@ HRESULT CXBoxSample::Initialize()
 //-----------------------------------------------------------------------------
 // Devices
 //-----------------------------------------------------------------------------
+// "none", or the port numbers in a device mask, e.g. "ports 1 3".
+static VOID PortList( WCHAR* str, DWORD dwMask )
+{
+    if( !( dwMask & 0xF ) ) { wcscpy( str, L"none" ); return; }
+    wcscpy( str, L"port" );
+    if( dwMask & ( dwMask - 1 ) & 0xF ) wcscat( str, L"s" );
+    for( int i = 0; i < 4; i++ )
+        if( dwMask & ( 1 << i ) ) { WCHAR n[4]; swprintf( n, L" %d", i + 1 ); wcscat( str, n ); }
+}
+
 VOID CXBoxSample::OpenPort( int iPort )
 {
     SBCPORT* p = &m_Ports[iPort];
@@ -492,7 +517,9 @@ VOID CXBoxSample::OpenPort( int iPort )
     p->hDevice = XInputOpen( XDEVICE_TYPE_STEEL_BATTALION, iPort, XDEVICE_NO_SLOT, NULL );
     if( !p->hDevice )
     {
-        printf( "SBCT device open failed %d (error %lu)\n", iPort + 1, GetLastError() );
+        m_dwOpenError    = GetLastError();
+        m_iOpenErrorPort = iPort;
+        printf( "SBCT device open failed %d (error %lu)\n", iPort + 1, m_dwOpenError );
         swprintf( m_strEvent, L"Port %d: could not open the controller", iPort + 1 );
         return;
     }
@@ -677,8 +704,12 @@ HRESULT CXBoxSample::FrameMove()
     DWORD dwInsert, dwRemove;
     if( XGetDeviceChanges( XDEVICE_TYPE_STEEL_BATTALION, &dwInsert, &dwRemove ) )
     {
+        m_dwSBMask = ( m_dwSBMask & ~dwRemove ) | dwInsert;
+        printf( "SBCT changes insert 0x%lx remove 0x%lx\n", dwInsert, dwRemove );
         for( int i = 0; i < 4; i++ )
         {
+            if( dwInsert & ( 1 << i ) ) m_dwSBInserts++;
+            if( dwRemove & ( 1 << i ) ) m_dwSBRemoves++;
             if( dwRemove & ( 1 << i ) ) ClosePort( i );
             if( dwInsert & ( 1 << i ) ) OpenPort( i );
         }
@@ -1230,6 +1261,23 @@ HRESULT CXBoxSample::Render()
         Text( fMid, 228, COLOR_DIM, L"to any controller port", XBFONT_CENTER_X, 0.85f );
         if( m_strEvent[0] )
             Text( fMid, 270, 0xffffd040, m_strEvent, XBFONT_CENTER_X, 0.85f );
+
+        // Diagnostics: what the USB stack reports, for bug reports.
+        WCHAR strSB[16], strPad[16], strErr[48], str[128];
+        PortList( strSB, m_dwSBMask );
+        DWORD dwPads = 0;
+        for( int i = 0; i < 4; i++ )
+            if( m_Gamepad[i].hDevice ) dwPads |= 1 << i;
+        PortList( strPad, dwPads );
+        if( m_dwOpenError )
+            swprintf( strErr, L"port %d error %lu", m_iOpenErrorPort + 1, m_dwOpenError );
+        else
+            wcscpy( strErr, L"none" );
+        swprintf( str, L"USB stack sees  Steel Battalion: %ls    Gamepad: %ls", strSB, strPad );
+        Text( fMid, 320, COLOR_RAW, str, XBFONT_CENTER_X, 0.6f );
+        swprintf( str, L"Plug-ins %lu, removals %lu, open failures: %ls, %lu s since start",
+                  m_dwSBInserts, m_dwSBRemoves, strErr, (DWORD)m_fAppTime );
+        Text( fMid, 336, COLOR_RAW, str, XBFONT_CENTER_X, 0.6f );
         Text( fMid, 410, COLOR_DIM, L"Gamepad: A shows a demo of the screen", XBFONT_CENTER_X, 0.85f );
         Text( fMid, 430, COLOR_DIM, L"LT + RT + BACK (hold 1 s) exits to the dashboard", XBFONT_CENTER_X, 0.85f );
     }
