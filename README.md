@@ -42,6 +42,11 @@ Analog values:
   ±26 for the sticks, and from 42 (raw 10752) for the pedals. Useful when
   setting up third-party or homebrew pedals. The aiming lever has no
   deadzone.
+- **Pedals as the game reads them:** the thin yellow bar under each pedal is
+  the game's own value. The game subtracts 16 (raw 4096) and ignores anything
+  under 26, so the bar stays empty until the marker, jumps to 26, and reaches
+  239 when the controller shows 255. A pedal that reaches 255 before it
+  bottoms out is the pedal's sensor running out of range, not a game deadzone.
 
 Lights:
 
